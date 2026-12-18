@@ -4,6 +4,18 @@ Layar adalah aplikasi katalog film dan serial berbahasa Indonesia yang memakai A
 
 > **Catatan penggunaan:** Proyek ini tidak menyimpan atau meng-host video. Metadata, gambar, tautan player, dan ketersediaannya berasal dari pihak ketiga dan dapat berubah atau tidak tersedia. Gunakan sesuai hukum dan ketentuan yang berlaku di wilayah Anda.
 
+## Tampilan aplikasi
+
+Screenshot berikut menampilkan UI lokal Layar di desktop dan ponsel.
+
+| Beranda desktop | Beranda ponsel |
+| --- | --- |
+| ![Beranda Layar di desktop](docs/img/layar-home-desktop.png) | ![Beranda Layar di ponsel](docs/img/layar-home-mobile.png) |
+
+| Katalog film | Katalog serial |
+| --- | --- |
+| ![Katalog film Layar](docs/img/layar-catalog-movies.png) | ![Katalog serial Layar](docs/img/layar-catalog-series.png) |
+
 ## Daftar isi
 
 - [Fitur](#fitur)
