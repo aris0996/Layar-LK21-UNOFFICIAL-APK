@@ -156,7 +156,7 @@ APK release tersedia pada bagian **Assets** di [GitHub Releases](https://github.
 
 ## Aplikasi desktop Windows
 
-Unduh `Layar-Windows-x64-v1.0.0.zip` dari bagian **Assets** release, ekstrak seluruh isi ZIP, lalu jalankan `Layar.exe`. Paket menyertakan Node.js, backend, dan Web UI. Microsoft Edge WebView2 Runtime serta koneksi internet diperlukan. Aplikasi memakai API lokal di `127.0.0.1:8080` dan tidak memerlukan perubahan file `hosts` atau sertifikat lokal.
+Bagian **Assets** release menyediakan paket ZIP dan satu file portable EXE. EXE mengekstrak komponen ke folder sementara saat berjalan, membuka aplikasi, lalu membersihkan folder tersebut setelah aplikasi ditutup; tidak memasang aplikasi secara permanen. Alternatif ZIP dapat diekstrak manual, lalu jalankan `Layar.exe`. Keduanya menyertakan Node.js, backend, dan Web UI. Microsoft Edge WebView2 Runtime serta koneksi internet diperlukan. Aplikasi memakai API lokal di `127.0.0.1:8080` dan tidak memerlukan perubahan file `hosts` atau sertifikat lokal.
 
 ## Panduan Web UI
 
