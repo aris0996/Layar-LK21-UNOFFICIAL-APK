@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101115" />
+    <title>Nonton — Layar</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/watch.js" defer></script>
+  </head>
+  <body class="watch-body">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Layar beranda">
+        <span class="brand-mark">L</span>
+        <span>layar<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="/">Jelajahi</a>
+        <a href="/?type=movies">Film</a>
+        <a href="/?type=series">Serial</a>
+        <a class="active" href="/watch">Nonton</a>
+      </nav>
+      <div class="search-wrap" id="search-wrap">
+        <button
+          type="button"
+          class="search-toggle"
+          id="search-toggle"
+          aria-label="Buka pencarian"
+          aria-expanded="false"
+          aria-controls="watch-search-form"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </button>
+        <form class="search" id="watch-search-form" role="search">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="watch-search"
+            type="search"
+            placeholder="Cari judul untuk ditonton"
+            autocomplete="off"
+            aria-label="Cari judul"
+          />
+          <button type="submit" aria-label="Cari">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 10 4 15 9 20" />
+              <path d="M20 4v7a4 4 0 0 1-4 4H4" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <main class="watch-page">
+      <div class="watch-breadcrumb">
+        <a href="/">Beranda</a>
+        <span aria-hidden="true">/</span>
+        <span>Nonton</span>
+      </div>
+
+      <section id="watch-picker" class="watch-picker" hidden>
+        <div class="watch-heading">
+          <div>
+            <span class="eyebrow">Ruang tonton</span>
+            <h1>Pilih yang ingin ditonton</h1>
+            <p>Cari judul atau pilih dari daftar terbaru untuk membuka pemutar.</p>
+          </div>
+          <span class="result-count" id="picker-status"></span>
+        </div>
+        <div id="picker-error" class="notice" role="status" hidden></div>
+        <div id="picker-grid" class="movie-grid" aria-live="polite"></div>
+      </section>
+
+      <section id="watch-content" hidden>
+        <div class="watch-heading">
+          <div>
+            <span class="eyebrow" id="watch-type">Pemutaran</span>
+            <h1 id="watch-title">Memuat judul…</h1>
+            <p id="watch-meta"></p>
+          </div>
+          <a class="outline-button back-catalog" href="/">← Kembali ke katalog</a>
+        </div>
+
+        <div class="watch-layout">
+          <div class="watch-main-column">
+            <div class="watch-screen" id="watch-screen">
+              <div class="watch-screen-placeholder">
+                <span class="screen-symbol" aria-hidden="true">▶</span>
+                <strong>Pilih sumber untuk mulai menonton</strong>
+                <span>Video diputar langsung dari penyedia sumber.</span>
+              </div>
+              <iframe
+                id="watch-frame"
+                title="Pemutar video"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+                hidden
+              ></iframe>
+            </div>
+
+            <div class="player-tools">
+              <div>
+                <span class="player-live-dot" id="player-dot"></span>
+                <span id="player-status">Siap diputar</span>
+              </div>
+              <div class="player-tool-actions">
+                <button
+                  type="button"
+                  id="adblock-toggle"
+                  class="chip active adblock-chip"
+                  aria-pressed="true"
+                  title="Memblokir pop-up, tab baru iklan, dan pengalihan halaman otomatis dari player pihak ketiga"
+                >
+                  <span class="adblock-dot" aria-hidden="true"></span>
+                  <span id="adblock-label">Skip iklan otomatis: Aktif</span>
+                </button>
+                <a id="direct-stream" class="outline-button compact-button" target="_blank" rel="noopener noreferrer" hidden>
+                  Buka player sumber ↗
+                </a>
+              </div>
+            </div>
+
+            <div class="stream-picker-head">
+              <strong>Ganti player / kualitas</strong>
+              <span id="stream-count"></span>
+            </div>
+            <div id="stream-options" class="stream-options" aria-label="Pilih player dan kualitas"></div>
+            <div id="watch-error" class="watch-error" role="alert" hidden></div>
+
+            <section class="watch-description">
+              <h2>Sinopsis</h2>
+              <p id="watch-synopsis">Memuat informasi judul…</p>
+              <div id="watch-tags" class="detail-tags"></div>
+            </section>
+          </div>
+
+          <aside class="watch-sidebar">
+            <div class="watch-sidebar-head">
+              <span class="eyebrow">Detail tontonan</span>
+              <h2>Informasi</h2>
+            </div>
+
+            <div class="watch-poster-row">
+              <img id="watch-poster" alt="Poster judul" />
+              <div>
+                <strong id="watch-side-title"></strong>
+                <span id="watch-side-facts"></span>
+              </div>
+            </div>
+
+            <div id="episode-picker" class="episode-picker" hidden>
+              <label>
+                <span>Musim</span>
+                <select id="watch-season"></select>
+              </label>
+              <label>
+                <span>Episode</span>
+                <select id="watch-episode"></select>
+              </label>
+              <div class="episode-actions">
+                <button id="play-episode" class="primary-button" type="button">
+                  <span>Putar episode</span>
+                  <span aria-hidden="true">▶</span>
+                </button>
+                <div class="episode-step-row">
+                  <button id="prev-episode" class="outline-button compact-button" type="button">← Sebelumnya</button>
+                  <button id="next-episode" class="outline-button compact-button" type="button">Berikutnya →</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-actions">
+              <button id="watch-download" class="outline-button" type="button">Cari tautan unduhan</button>
+              <div id="download-options"></div>
+            </div>
+
+            <div class="watch-side-note">Ketersediaan stream dan kualitas mengikuti sumber penyedia.</div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand footer-brand" href="/">
+        <span class="brand-mark">L</span>
+        <span>layar<span class="brand-dot">.</span></span>
+      </a>
+      <p>Ruang tontonan Layar</p>
+      <span class="footer-note">Sumber disediakan pihak ketiga</span>
+    </footer>
+  </body>
+</html>

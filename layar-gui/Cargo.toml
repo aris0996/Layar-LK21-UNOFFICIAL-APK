@@ -1,0 +1,16 @@
+[package]
+name = "layar-gui"
+version = "1.0.0"
+edition = "2021"
+description = "Desktop GUI for Layar (LK21 Catalog & Player) built with Rust, Tao, and Wry"
+
+[dependencies]
+tao = "0.30"
+wry = "0.47"
+png = "0.17"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

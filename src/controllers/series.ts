@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { NextFunction as Next, Request, Response } from 'express';
 import { scrapeSeries, scrapeSeriesDetails } from '@/scrapers/series';
+import { scrapeMovieDetails } from '@/scrapers/movie';
 
 type TController = (req: Request, res: Response, next?: Next) => Promise<void>;
 
@@ -119,6 +120,18 @@ export const seriesDetails: TController = async (req, res) => {
         const { id } = req.params;
 
         const axiosRequest = await axios.get(`${process.env.ND_URL}/${id}`);
+        const html = String(axiosRequest.data || '');
+        const finalUrl = String(axiosRequest.request?.res?.responseUrl || '');
+        const isMovieRedirect =
+            /anda akan dialihkan|potongan film/i.test(html) ||
+            /d21\.team/i.test(finalUrl);
+
+        if (isMovieRedirect) {
+            const lkResponse = await axios.get(`${process.env.LK21_URL}/${id}`);
+            const moviePayload = await scrapeMovieDetails(req, lkResponse);
+            res.status(200).json({ ...moviePayload, type: 'movie' });
+            return;
+        }
 
         const payload = await scrapeSeriesDetails(req, axiosRequest);
 

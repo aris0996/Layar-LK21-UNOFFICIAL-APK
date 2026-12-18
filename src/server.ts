@@ -6,6 +6,7 @@ import express, { Application, Request, Response } from 'express';
 import morgan from 'morgan';
 import cors from 'cors';
 import routes from '@/routes';
+import path from 'path';
 
 const app: Application = express();
 
@@ -14,6 +15,13 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(morgan('tiny'));
 app.use(cors({ origin: '*' }));
+
+// Serve the browser UI from the project's public directory.
+app.use(express.static(path.resolve(process.cwd(), 'public')));
+
+app.get('/watch*', (_req: Request, res: Response) => {
+    res.sendFile(path.resolve(process.cwd(), 'public', 'watch.html'));
+});
 
 app.use(routes);
 

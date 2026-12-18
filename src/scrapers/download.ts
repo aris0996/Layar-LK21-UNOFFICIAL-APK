@@ -16,6 +16,16 @@ export const scrapeDownloads = async (
 ): Promise<IDownloads[]> => {
     const $: cheerio.Root = cheerio.load(res.data);
 
+    const sourceDownload = $('.movie-action a[href]')
+        .filter((i, el) => /download/i.test($(el).text()))
+        .first();
+    if (sourceDownload.length) {
+        const link = sourceDownload.attr('href') || '';
+        if (/^https?:\/\//i.test(link)) {
+            return [{ server: 'Situs sumber', link, quality: '' }];
+        }
+    }
+
     let downloads: IDownloads[] = [];
 
     $('tbody > tr').each(function (i, el) {

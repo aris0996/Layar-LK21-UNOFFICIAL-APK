@@ -20,10 +20,9 @@ export const scrapeMovies = async (
         headers: { host },
     } = req;
 
-    $('main > div.container > section.archive')
-        .find('div.grid-archive > div#grid-wrapper > div.infscroll-item')
+    $('article.mega-item, .main-section .gallery-grid article')
         .each((i, el) => {
-            const parent: cheerio.Cheerio = $(el).find('article.mega-item');
+            const parent: cheerio.Cheerio = $(el);
             const genres: string[] = [];
 
             $(parent)
@@ -37,28 +36,28 @@ export const scrapeMovies = async (
                     }
                 });
 
-            const movieId: string =
-                $(parent)
-                    .find('figure > a')
-                    .attr('href')
-                    ?.split('/')
-                    .reverse()[1] ?? '';
+            const href = $(parent).find('figure > a').attr('href') ?? '';
+            const movieId = href.split('?')[0].split('/').filter(Boolean).pop() ?? '';
+            const image = $(parent).find('figure img').attr('src') ?? '';
+            const genreText = $(parent).find('.genre').text().trim();
+            if (!genres.length && genreText) {
+                genres.push(...genreText.split(',').map((genre) => genre.trim()).filter(Boolean));
+            }
 
             const obj = {} as IMovies;
 
             obj['_id'] = movieId;
             obj['title'] =
-                $(parent).find('figure > a > picture > img').attr('alt') ?? '';
-            obj['type'] = 'movie';
-            obj['posterImg'] = `https:${$(parent)
-                .find('figure > a > picture > img')
-                .attr('src')}`;
-            obj['rating'] = $(parent).find('figure').find('div.rating').text();
+                $(parent).find('figure > a > picture > img').attr('alt') ??
+                $(parent).find('.poster-title').text().trim();
+            obj['type'] = $(parent).find('.episode').length ? 'series' : 'movie';
+            obj['posterImg'] = image.startsWith('//') ? `https:${image}` : image;
+            obj['rating'] = $(parent).find('figure').find('div.rating').text().trim();
             obj['url'] = `${protocol}://${host}/movies/${movieId}`;
             obj['qualityResolution'] = $(parent)
                 .find('figure')
                 .find('div.quality')
-                .text();
+                .text().trim() || $(parent).find('.year').text().trim();
             obj['genres'] = genres;
 
             payload.push(obj);
@@ -90,14 +89,26 @@ export const scrapeMovieDetails = async (
     $('div.content').find('blockquote').find('strong').remove();
 
     obj['_id'] = originalUrl.split('/').reverse()[0];
-    obj['title'] =
-        $('div.content-poster').find('figure > picture > img').attr('alt') ??
-        '';
+    obj['title'] = $('h1').first().text().trim() || $('meta[property="og:title"]').attr('content') || '';
     obj['type'] = 'movie';
-    obj['posterImg'] = `https:${$('div.content-poster')
-        .find('figure > picture > img')
-        .attr('src')}`;
+    obj['posterImg'] = $('meta[property="og:image"]').attr('content') || '';
+    obj['downloadUrl'] = $('.movie-action a').filter((i, el) => /download/i.test($(el).text())).attr('href') || '';
+    obj['rating'] = $('.rating-number').first().text().trim() || $('.rating').first().text().trim();
+    obj['quality'] = $('.info-tag').first().children('span').eq(0).text().trim();
+    obj['duration'] = $('.info-tag').first().children('span').eq(2).text().trim();
+    obj['releaseDate'] = $('h1').first().text().match(/\((\d{4})\)/)?.[1] || $('.year').first().text().trim();
 
+    $('.tag-list a').each((i, el) => {
+        const href = $(el).attr('href') || '';
+        const value = $(el).text().trim();
+        if (href.startsWith('/genre/')) genres.push(value);
+        if (href.startsWith('/country/')) countries.push(value);
+    });
+    $('.movie-info').eq(1).find('p').each((i, el) => {
+        const text = $(el).text().trim();
+        if (/^sutradara:/i.test(text)) directors.push(...text.replace(/^sutradara:/i, '').split(',').map((x) => x.trim()).filter(Boolean));
+        if (/^bintang film:/i.test(text)) casts.push(...text.replace(/^bintang film:/i, '').split(',').map((x) => x.trim()).filter(Boolean));
+    });
     $('div.content > div').each((i, el) => {
         /* eslint-disable */
         switch ($(el).find('h2').text().toLowerCase()) {
@@ -147,9 +158,9 @@ export const scrapeMovieDetails = async (
         /* eslint-enable */
     });
 
-    obj['synopsis'] = $('div.content').find('blockquote').text();
+    obj['synopsis'] = $('.movie-info').eq(1).find('p').map((i, el) => $(el).text().trim()).get().find((x) => x.length > 100) || $('meta[property="og:description"]').attr('content') || '';
     obj['trailerUrl'] =
-        $('div.action-player').find('a.fancybox').attr('href') ?? '';
+        $('div.action-player').find('a.fancybox').attr('href') ?? $('iframe[src*="youtube.com"], iframe[src*="youtu.be"]').first().attr('src') ?? '';
     obj['genres'] = genres;
     obj['directors'] = directors;
     obj['countries'] = countries;

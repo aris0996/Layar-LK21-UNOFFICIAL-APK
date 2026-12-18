@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101115" />
+    <meta name="description" content="Jelajahi katalog film dan serial." />
+    <title>Layar — Katalog film &amp; serial</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="boot-screen" id="boot-screen" role="status" aria-label="Membuka Layar">
+      <div class="boot-brand-mark" aria-hidden="true"><span>L</span><i></i></div>
+      <strong class="boot-wordmark">layar<span>.</span></strong>
+      <span class="boot-caption">CERITA UNTUK SETIAP SUASANA</span>
+      <div class="boot-progress" aria-hidden="true"><span></span></div>
+    </div>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Layar beranda">
+        <span class="brand-mark">L</span>
+        <span>layar<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a class="active" href="/" data-nav="explore">Jelajahi</a>
+        <a href="/?type=movies" data-nav="movies">Film</a>
+        <a href="/?type=series" data-nav="series">Serial</a>
+        <a href="/watch" data-nav="watch">Nonton</a>
+      </nav>
+      <div class="search-wrap" id="search-wrap">
+        <button
+          type="button"
+          class="search-toggle"
+          id="search-toggle"
+          aria-label="Buka pencarian"
+          aria-expanded="false"
+          aria-controls="search-form"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </button>
+        <form class="search" id="search-form" role="search">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Cari judul..."
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            aria-label="Cari film atau serial"
+          />
+          <button type="submit" aria-label="Cari">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 10 4 15 9 20" />
+              <path d="M20 4v7a4 4 0 0 1-4 4H4" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <main id="home" class="home-shell">
+      <section id="home-highlights" class="home-highlights" aria-label="Pilihan terbaru">
+        <section class="highlight-section" aria-labelledby="latest-movies-title">
+          <div class="highlight-heading"><div><span class="eyebrow">BARU DITAMBAHKAN</span><h1 id="latest-movies-title">Film terbaru</h1></div><a href="/?type=movies" data-nav="movies">Lihat semua <span aria-hidden="true">→</span></a></div>
+          <div class="movie-grid highlight-grid single-row-carousel" id="latest-movies-grid" aria-label="Carousel film terbaru" aria-live="polite"></div>
+        </section>
+        <section class="highlight-section" aria-labelledby="featured-series-title">
+          <div class="highlight-heading"><div><span class="eyebrow">PILIHAN UNTUK DITONTON</span><h2 id="featured-series-title">Serial unggulan</h2></div><a href="/?type=series" data-nav="series">Lihat semua <span aria-hidden="true">→</span></a></div>
+          <div class="movie-grid highlight-grid" id="featured-series-grid" aria-label="Carousel serial unggulan" aria-live="polite"></div>
+        </section>
+        <section class="highlight-section" aria-labelledby="popular-movies-title">
+          <div class="highlight-heading"><div><span class="eyebrow">BANYAK DITONTON</span><h2 id="popular-movies-title">Film populer</h2></div><a href="/?type=movies" data-nav="movies">Lihat semua <span aria-hidden="true">→</span></a></div>
+          <div class="movie-grid highlight-grid" id="popular-movies-grid" aria-label="Carousel film populer" aria-live="polite"></div>
+        </section>
+        <section class="highlight-section" aria-labelledby="latest-series-title">
+          <div class="highlight-heading"><div><span class="eyebrow">EPISODE TERKINI</span><h2 id="latest-series-title">Serial terbaru</h2></div><a href="/?type=series" data-nav="series">Lihat semua <span aria-hidden="true">→</span></a></div>
+          <div class="movie-grid highlight-grid" id="latest-series-grid" aria-label="Carousel serial terbaru" aria-live="polite"></div>
+        </section>
+      </section>
+      <section class="catalog" id="catalog" aria-labelledby="section-title">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Katalog Layar</span>
+            <h1 id="section-title">Film terbaru</h1>
+            <p class="section-caption">Jelajahi judul pilihan dan temukan tontonan berikutnya.</p>
+          </div>
+          <div class="view-switch" role="tablist" aria-label="Jenis katalog">
+            <button class="view-tab active" id="tab-movies" role="tab" aria-selected="true" data-kind="movies">Film</button>
+            <button class="view-tab" id="tab-series" role="tab" aria-selected="false" data-kind="series">Serial</button>
+          </div>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="filter-chips" id="filter-chips">
+            <button class="chip active" data-feed="latest">Terbaru</button>
+            <button class="chip" data-feed="popular">Populer</button>
+            <button class="chip" data-feed="recent">Rilis baru</button>
+            <button class="chip" data-feed="rated">Rating tertinggi</button>
+          </div>
+          <button class="chip filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="browse-filters">Filter</button>
+          <span class="result-count" id="result-count"></span>
+        </div>
+
+        <div class="browse-filters" id="browse-filters">
+          <label>
+            <span>Genre</span>
+            <select id="genre-filter">
+              <option value="">Semua genre</option>
+            </select>
+          </label>
+          <label>
+            <span>Negara</span>
+            <select id="country-filter">
+              <option value="">Semua negara</option>
+            </select>
+          </label>
+          <label>
+            <span>Tahun</span>
+            <select id="year-filter">
+              <option value="">Semua tahun</option>
+            </select>
+          </label>
+          <button class="chip clear-chip" id="clear-filters" type="button" hidden>Hapus filter</button>
+        </div>
+
+        <div class="notice" id="notice" role="status" hidden></div>
+        <div class="movie-grid" id="movie-grid" aria-live="polite"></div>
+        <div id="catalog-scroll-sentinel" class="scroll-sentinel" aria-hidden="true"></div>
+
+        <div class="loading" id="loading" hidden>
+          <span></span><span></span><span></span><b>Memuat katalog</b>
+        </div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </div>
+          <h2>Belum ada judul</h2>
+          <p id="empty-message">Coba ubah kata pencarian atau pilihan filter.</p>
+          <button id="retry-button" class="outline-button" type="button">Coba lagi</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand footer-brand" href="/">
+        <span class="brand-mark">L</span>
+        <span>layar<span class="brand-dot">.</span></span>
+      </a>
+      <p>Katalog film dan serial</p>
+      <span class="footer-note">Data dari sumber katalog</span>
+    </footer>
+
+    <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
+      <button class="dialog-close" id="dialog-close" type="button" aria-label="Tutup">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+      <div id="detail-content"></div>
+    </dialog>
+  </body>
+</html>

@@ -20,21 +20,11 @@ export const scrapeSetOfYears = async (
         headers: { host },
     } = req;
 
-    $('select#year > option').each((i, el) => {
-        const target: string[] = $(el).text().split(' ');
-        const obj = {} as ISetOfYears;
-
-        obj['parameter'] = target[0];
-        obj['numberOfContents'] = Number(
-            target[1].substring(1, target[1].length - 1)
-        );
-        obj['url'] = `${protocol}://${host}/years/${target[0]}`;
-
-        payload.push(obj);
+    $('select[name="tahun"] option').each((i, el) => {
+        const parameter = $(el).attr('value') || '';
+        if (!/^\d{4}$/.test(parameter) || payload.some((item) => item.parameter === parameter)) return;
+        payload.push({ parameter, numberOfContents: 0, url: `${protocol}://${host}/years/${parameter}` });
     });
-
-    // the first element doesn't contain the year
-    payload.shift();
 
     return payload;
 };

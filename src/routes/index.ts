@@ -22,6 +22,7 @@ import {
 } from '../controllers/series';
 
 import { downloadMovie, downloadSeries } from '@/controllers/download';
+import { seriesByCountry, seriesByGenre, seriesByYear } from '@/controllers/series-catalog';
 
 const router: IRouter = Router();
 
@@ -48,10 +49,14 @@ router.get('/popular/series', popularSeries);
 router.get('/recent-release/series', recentReleaseSeries);
 router.get('/top-rated/series', topRatedSeries);
 router.get('/series/:id', seriesDetails);
+router.get('/series/genre/:genre', seriesByGenre);
+router.get('/series/country/:country', seriesByCountry);
+router.get('/series/year/:year', seriesByYear);
 
 router.get('/series/:id/streams', streamSeries);
 router.get('/series/:id/downloads', downloadSeries);
 
+router.get('/search', searchedMoviesOrSeries);
 router.get('/search/:title', searchedMoviesOrSeries);
 
 export default router;

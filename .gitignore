@@ -1,3 +1,14 @@
 /node_modules
 /dist
 .env
+/.cert/
+/bundle/
+/layar-gui/target/
+/layar-android/.gradle/
+/layar-android/.kotlin/
+/layar-android/local.properties
+/layar-android/**/build/
+/layar-android/layar-*.png
+/layar-launcher-before.png
+*.jks
+*.keystore

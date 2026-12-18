@@ -13,6 +13,7 @@ export interface IMovies {
 
 export interface IMovieDetails
     extends Omit<IMovies, 'url' | 'qualityResolution'> {
+    downloadUrl?: string;
     quality: string;
     releaseDate: string;
     synopsis: string;
@@ -59,6 +60,7 @@ export interface ISeasonsList {
 }
 
 export interface ISeriesDetails extends Omit<ISeries, 'url'> {
+    downloadUrl?: string;
     status: string;
     releaseDate: string;
     synopsis: string;
@@ -68,6 +70,7 @@ export interface ISeriesDetails extends Omit<ISeries, 'url'> {
     countries: string[];
     casts: string[];
     seasons: ISeasonsList[];
+    episodes?: { season: number; episode: number; url: string }[];
 }
 
 export interface ISearchedMoviesOrSeries {
