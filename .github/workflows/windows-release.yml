@@ -77,4 +77,12 @@ jobs:
         run: |
           $zipPath = Join-Path $env:RUNNER_TEMP 'Layar-Windows-x64-v1.0.0.zip'
           $portablePath = Join-Path $env:RUNNER_TEMP 'Layar-Windows-x64-v1.0.0-portable.exe'
-          gh release upload v1.0.0 $zipPath $portablePath --repo $env:GITHUB_REPOSITORY --clobber
+          $apkHash = 'e8035fabd10db9db6d5442000989af1876f29308ff164ca21b98482efeff6024'
+          $windowsHash = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLower()
+          $portableHash = (Get-FileHash $portablePath -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$apkHash  Layar-Android-v1.0.0.apk"
+            "$portableHash  Layar-Windows-x64-v1.0.0-portable.exe"
+            "$windowsHash  Layar-Windows-x64-v1.0.0.zip"
+          ) | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'SHA256SUMS-v1.0.0.txt') -Encoding ascii
+          gh release upload v1.0.0 $zipPath $portablePath (Join-Path $env:RUNNER_TEMP 'SHA256SUMS-v1.0.0.txt') --repo $env:GITHUB_REPOSITORY --clobber
