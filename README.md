@@ -26,6 +26,7 @@ Screenshot berikut menampilkan UI lokal Layar di desktop dan ponsel.
 - [Konfigurasi](#konfigurasi)
 - [Domain lokal HTTPS di Windows](#domain-lokal-https-di-windows)
 - [Aplikasi Android](#aplikasi-android)
+- [Aplikasi desktop Windows](#aplikasi-desktop-windows)
 - [Panduan Web UI](#panduan-web-ui)
 - [API](#api)
 - [Alur pencarian](#alur-pencarian)
@@ -42,6 +43,7 @@ Screenshot berikut menampilkan UI lokal Layar di desktop dan ponsel.
 - Halaman **Nonton** terpisah dengan pencarian judul, pilihan musim/episode, pilihan sumber stream, frame player, dan pencarian tautan unduhan.
 - REST API untuk daftar, detail, kategori, stream, unduhan, dan pencarian.
 - HTTPS opsional untuk pengembangan lokal; sertifikat dibaca dari folder `.cert` atau lokasi yang ditentukan melalui environment.
+- Aplikasi Android dan desktop Windows berbasis Rust tersedia melalui aset GitHub Release.
 
 ## Teknologi
 
@@ -149,6 +151,12 @@ cd ".\layar-android"
 APK berada di `layar-android/app/build/outputs/apk/debug/app-debug.apk`. WebView menangani player layar penuh dan menyesuaikan inset status bar/notch serta navigasi Android. UI ponsel memakai header, filter, dan kartu katalog yang lebih ringkas.
 
 Scraper Android mengikuti klasifikasi eksplisit hasil pencarian dan mencoba sumber alternatif saat halaman detail salah mengarahkan: detail film dapat dilanjutkan dari sumber serial, begitu pula sebaliknya. Tipe detail aktual dipakai untuk menentukan rute nonton dan unduhan. Ketersediaan metadata maupun player tetap bergantung pada situs sumber.
+
+APK release tersedia pada bagian **Assets** di [GitHub Releases](https://github.com/aris0996/Layar-LK21-UNOFFICIAL-APK/releases). APK ditandatangani untuk instalasi langsung di Android. Simpan signing key lokal agar kompatibel saat memperbarui aplikasi.
+
+## Aplikasi desktop Windows
+
+Unduh `Layar-Windows-x64-v1.0.0.zip` dari bagian **Assets** release, ekstrak seluruh isi ZIP, lalu jalankan `Layar.exe`. Paket menyertakan Node.js, backend, dan Web UI. Microsoft Edge WebView2 Runtime serta koneksi internet diperlukan. Aplikasi memakai API lokal di `127.0.0.1:8080` dan tidak memerlukan perubahan file `hosts` atau sertifikat lokal.
 
 ## Panduan Web UI
 

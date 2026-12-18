@@ -1,11 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::env;
-use std::fs;
+use std::io::Cursor;
 use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::io::Cursor;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -18,8 +17,8 @@ use tao::event_loop::{ControlFlow, EventLoop};
 use tao::window::WindowBuilder;
 use wry::WebViewBuilder;
 
-const SERVER_ADDR: &str = "127.0.0.1:443";
-const SERVER_URL: &str = "https://layar.nontondrama.vip/";
+const SERVER_ADDR: &str = "127.0.0.1:8080";
+const SERVER_URL: &str = "http://127.0.0.1:8080/";
 
 fn load_window_icon() -> Option<tao::window::Icon> {
     let bytes = include_bytes!("../../public/icon.png");
@@ -134,80 +133,7 @@ fn is_allowed_external_url(url: &str) -> bool {
         && allowed_hosts.iter().any(|host| lower.contains(host))
 }
 
-#[cfg(windows)]
-fn is_hosts_mapped() -> bool {
-    let hosts_path = PathBuf::from(r"C:\Windows\System32\drivers\etc\hosts");
-    let Ok(content) = fs::read_to_string(hosts_path) else {
-        return false;
-    };
-    content.lines().any(|line| {
-        let trimmed = line.trim();
-        !trimmed.starts_with('#')
-            && trimmed.contains("127.0.0.1")
-            && trimmed.to_ascii_lowercase().contains("layar.nontondrama.vip")
-    })
-}
-
-#[cfg(windows)]
-fn is_cert_trusted() -> bool {
-    for args in [
-        &["-verifystore", "Root", "layar.nontondrama.vip"][..],
-        &["-user", "-verifystore", "Root", "layar.nontondrama.vip"][..],
-    ] {
-        if let Ok(status) = Command::new("certutil")
-            .args(args)
-            .creation_flags(CREATE_NO_WINDOW)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-        {
-            if status.success() {
-                return true;
-            }
-        }
-    }
-    false
-}
-
-#[cfg(windows)]
-fn ensure_local_domain_setup() {
-    if is_hosts_mapped() && is_cert_trusted() {
-        return;
-    }
-
-    let exe_dir = env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(Path::to_path_buf))
-        .unwrap_or_else(|| PathBuf::from("."));
-
-    let script_candidates = [
-        exe_dir.join("setup-local-domain.ps1"),
-        exe_dir.join("scripts").join("setup-local-domain.ps1"),
-        PathBuf::from("scripts").join("setup-local-domain.ps1"),
-        PathBuf::from("..").join("scripts").join("setup-local-domain.ps1"),
-    ];
-
-    let Some(script) = script_candidates.into_iter().find(|p| p.exists()) else {
-        return;
-    };
-
-    let escaped = script.to_string_lossy().replace('\'', "''");
-    let ps_cmd = format!(
-        "Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','\"{}\"'",
-        escaped
-    );
-
-    let _ = Command::new("powershell")
-        .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps_cmd])
-        .creation_flags(CREATE_NO_WINDOW)
-        .status();
-}
-
-#[cfg(not(windows))]
-fn ensure_local_domain_setup() {}
-
 fn main() {
-    ensure_local_domain_setup();
     let mut backend_child = start_backend_if_needed();
 
     let event_loop = EventLoop::new();
@@ -242,7 +168,9 @@ fn main() {
         target_os = "ios",
         target_os = "android"
     ))]
-    let _webview = builder.build(&window).expect("Failed to initialize WebView");
+    let _webview = builder
+        .build(&window)
+        .expect("Failed to initialize WebView");
 
     #[cfg(not(any(
         target_os = "windows",
@@ -254,7 +182,9 @@ fn main() {
         use tao::platform::unix::WindowExtUnix;
         use wry::WebViewBuilderExtUnix;
         let vbox = window.default_vbox().unwrap();
-        builder.build_gtk(vbox).expect("Failed to initialize WebView")
+        builder
+            .build_gtk(vbox)
+            .expect("Failed to initialize WebView")
     };
 
     event_loop.run(move |event, _, control_flow| {
