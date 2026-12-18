@@ -1,0 +1,75 @@
+name: Package Windows release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build backend and desktop app
+        shell: pwsh
+        run: |
+          npm ci
+          npm run build
+          npm prune --omit=dev
+          cargo build --release --manifest-path layar-gui/Cargo.toml
+
+      - name: Assemble portable package
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'Layar-Windows-x64-v1.0.0'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item 'layar-gui/target/release/layar-gui.exe' (Join-Path $stage 'Layar.exe')
+          $nodeExe = (node -p 'process.execPath').Trim()
+          Copy-Item $nodeExe (Join-Path $stage 'node.exe')
+          Copy-Item dist, public, node_modules (Join-Path $stage '.') -Recurse
+          Copy-Item package.json, package-lock.json (Join-Path $stage '.')
+          @'
+          NODE_ENV=production
+          PORT=8080
+          HTTPS_PORT=443
+          LK21_URL=https://www.lk21.de
+          ND_URL=https://tv1.nontondrama.vip
+          DL_URL=https://www.lk21.de
+          SEARCH_INDEX_PAGES=24
+          '@ | Set-Content -LiteralPath (Join-Path $stage '.env') -Encoding ascii
+          @'
+          LAYAR v1.0.0 — WINDOWS PORTABLE
+
+          Ekstrak seluruh isi ZIP ke satu folder, lalu jalankan Layar.exe.
+          Microsoft Edge WebView2 Runtime dan koneksi internet diperlukan.
+          Aplikasi memulai API lokal di 127.0.0.1:8080.
+          Tidak diperlukan perubahan file hosts atau sertifikat lokal.
+          Jangan hapus node.exe, dist, public, atau node_modules.
+          '@ | Set-Content -LiteralPath (Join-Path $stage 'BACA-DULU.txt') -Encoding utf8
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath (Join-Path $env:RUNNER_TEMP 'Layar-Windows-x64-v1.0.0.zip') -CompressionLevel Optimal
+
+      - name: Upload Windows package to v1.0.0 release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zipPath = Join-Path $env:RUNNER_TEMP 'Layar-Windows-x64-v1.0.0.zip'
+          $apkHash = 'e8035fabd10db9db6d5442000989af1876f29308ff164ca21b98482efeff6024'
+          $windowsHash = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$apkHash  Layar-Android-v1.0.0.apk"
+            "$windowsHash  Layar-Windows-x64-v1.0.0.zip"
+          ) | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'SHA256SUMS-v1.0.0.txt') -Encoding ascii
+          gh release upload v1.0.0 $zipPath (Join-Path $env:RUNNER_TEMP 'SHA256SUMS-v1.0.0.txt') --repo $env:GITHUB_REPOSITORY --clobber
