@@ -28,7 +28,7 @@ jobs:
           npm ci
           npm run build
           npm prune --omit=dev
-          cargo build --release --manifest-path layar-gui/Cargo.toml
+          cargo build --release --manifest-path layar-gui/Cargo.toml --bin layar-gui
 
       - name: Assemble portable package
         shell: pwsh
@@ -63,12 +63,10 @@ jobs:
       - name: Build single-file portable launcher
         shell: pwsh
         run: |
-          $stage = Join-Path $env:RUNNER_TEMP 'Layar-Windows-x64-v1.0.0'
-          $output = $env:RUNNER_TEMP
-          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
-          if (-not (Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
-          & $compiler '/Q' "/DStageDir=$stage" "/DOutputDir=$output" '.github/installer/LayarPortable.iss'
-          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed to build the portable launcher' }
+          $env:LAYAR_PORTABLE_ARCHIVE = Join-Path $env:RUNNER_TEMP 'Layar-Windows-x64-v1.0.0.zip'
+          cargo build --release --manifest-path layar-gui/Cargo.toml --bin portable_launcher
+          if ($LASTEXITCODE -ne 0) { throw 'Rust failed to build the portable launcher' }
+          Copy-Item 'layar-gui/target/release/portable_launcher.exe' (Join-Path $env:RUNNER_TEMP 'Layar-Windows-x64-v1.0.0-portable.exe')
 
       - name: Upload Windows package to v1.0.0 release
         shell: pwsh

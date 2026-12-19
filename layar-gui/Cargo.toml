@@ -8,6 +8,7 @@ description = "Desktop GUI for Layar (LK21 Catalog & Player) built with Rust, Ta
 tao = "0.30"
 wry = "0.47"
 png = "0.17"
+zip = { version = "2.4", default-features = false, features = ["deflate"] }
 
 [profile.release]
 opt-level = 3
